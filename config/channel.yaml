@@ -1,6 +1,7 @@
 # Channel settings. Times are UTC; Kuwait is UTC+3.
 channel:
   name: Leeward Sleep                # handle @leewardsleep
+  enabled: false                     # true once the channel is phone-verified and WhatsApp alerts work
   video_hours: 10
   # Two slots a week at 20:00 UTC = 11 pm Kuwait, 8 pm London, 3 pm New York (winter clocks)
   publish_slots:

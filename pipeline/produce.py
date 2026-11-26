@@ -56,6 +56,9 @@ def main(argv=None):
 
     cfg = st.load_config()
     ch, alerts = cfg["channel"], cfg.get("alerts", {})
+    if not ch.get("enabled", True) and not a.dry_run:
+        print("Production is paused (channel.enabled is false in config/channel.yaml). Nothing rendered.")
+        return 0
     tz = alerts.get("timezone", "Asia/Kuwait")
     scenes = load_scenes()
     state = st.load()
