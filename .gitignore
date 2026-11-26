@@ -1,0 +1,6 @@
+out/
+logs/
+__pycache__/
+*.part.*
+tools/client_secret.json
+.env

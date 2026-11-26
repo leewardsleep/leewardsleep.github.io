@@ -1,0 +1,67 @@
+name: Produce next video
+
+on:
+  schedule:
+    # Sat and Tue 03:00 UTC: renders and schedules the Mon and Thu 20:00 UTC videos (~2.5 days ahead)
+    - cron: "0 3 * * 2,6"
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: "Scene id (blank = next in the calendar)"
+        required: false
+      hours:
+        description: "Length in hours"
+        required: false
+        default: "10"
+      dry_run:
+        description: "Render only, do not upload"
+        type: boolean
+        default: false
+
+concurrency: produce
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    # Optional approval gate: add yourself as a required reviewer of the "publish"
+    # environment (Settings > Environments) and each run waits for your OK.
+    environment: publish
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+      - name: Render, upload and schedule
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          WA_PROVIDER: ${{ vars.WA_PROVIDER || 'meta' }}
+          WA_TOKEN: ${{ secrets.WA_TOKEN }}
+          WA_PHONE_NUMBER_ID: ${{ secrets.WA_PHONE_NUMBER_ID }}
+          WA_TO: ${{ secrets.WA_TO }}
+          WA_TEMPLATE: ${{ vars.WA_TEMPLATE || 'channel_alert' }}
+          WA_TEMPLATE_LANG: ${{ vars.WA_TEMPLATE_LANG || 'en' }}
+          TWILIO_SID: ${{ secrets.TWILIO_SID }}
+          TWILIO_TOKEN: ${{ secrets.TWILIO_TOKEN }}
+          TWILIO_FROM: ${{ secrets.TWILIO_FROM }}
+        run: |
+          ARGS="--hours ${{ inputs.hours || '10' }}"
+          if [ -n "${{ inputs.scene }}" ]; then ARGS="$ARGS --scene ${{ inputs.scene }}"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python -m pipeline.produce $ARGS
+      - name: Save state
+        if: always()
+        run: |
+          git config user.name "channel-bot"
+          git config user.email "channel-bot@users.noreply.github.com"
+          git add state/ || true
+          git diff --cached --quiet || (git commit -m "state: produced video" && git push)

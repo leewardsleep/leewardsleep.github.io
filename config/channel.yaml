@@ -1,0 +1,47 @@
+# Channel settings. Times are UTC; Kuwait is UTC+3.
+channel:
+  name: Leeward Sleep                # handle @leewardsleep
+  video_hours: 10
+  # Two slots a week at 20:00 UTC = 11 pm Kuwait, 8 pm London, 3 pm New York (winter clocks)
+  publish_slots:
+    - {weekday: MON, time: "20:00"}
+    - {weekday: THU, time: "20:00"}
+  # Each video renders and uploads this many hours before its slot, so you
+  # can watch it in YouTube Studio and pull it if you don't like it.
+  lead_hours: 48
+  intro_gain: 3.0                    # first 3 minutes brighter, then ultra-dim. 1.0 = dim from the start
+  category_id: "22"                  # People & Blogs
+  made_for_kids: false
+  contains_synthetic_media: true     # discloses the sound is generated; YouTube says this doesn't limit reach or earnings
+  midrolls_off: false                # set true once monetized and mid-rolls are switched off
+  playlists: {}                      # optional: {coastal_rainforest: PLxxxx, sheltered_cabin: PLyyyy}
+  hashtags: ["#sleepsounds", "#rainsounds", "#darkscreen"]
+  base_tags: [sleep sounds, relaxing sounds, deep sleep, black screen, nature sounds for sleep, ambience, sleep aid]
+  description_footer: |
+    Play it at a low, comfortable volume and let the screen go dark.
+    New soundscapes every Monday and Thursday.
+
+# The order scenes are published in. The list repeats; each pass gets new seeds.
+calendar:
+  - coastal_rainforest
+  - sheltered_cabin
+  - ocean_cove_night
+  - rain_tent_forest
+  - fireside_storm
+  - forest_creek_rain
+  - deep_ocean_swell
+  - cabin_soft_rain
+
+alerts:
+  timezone: Asia/Kuwait              # times in WhatsApp messages
+  milestones:
+    subscribers: [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000]
+    total_views: [1000, 10000, 50000, 100000, 500000, 1000000]
+    watch_hours_365d: [500, 1000, 2000, 3000, 4000, 10000]
+    revenue_usd_total: [1, 10, 50, 100, 500, 1000, 5000]
+    video_views: [1000, 10000, 100000]
+  spike:
+    ratio: 1.8                       # a day at 1.8x the 14-day median counts as a spike
+    min_minutes: 600                 # ignore spikes while numbers are tiny
+  daily_digest: true                 # one short summary a day
+  digest_hour_local: 9

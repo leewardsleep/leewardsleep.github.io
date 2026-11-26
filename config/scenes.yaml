@@ -1,0 +1,148 @@
+# Scenes the engine can render. Every [lo, hi] pair is drawn fresh from the
+# video's seed, so no two videos of the same scene are alike.
+#
+# level_lu      loudness of a stem relative to the main bed (0 LU).
+#               For thunder it is the typical peak of a roll (short-term).
+# probability   chance the stem is in a given video (default 1).
+# muffle_hz     low-pass for sounds heard through walls (cabin scenes).
+# lowpass_hz    master low-pass: removes the hiss and sharp transients
+#               that keep people awake.
+
+coastal_rainforest:
+  name: Coastal Rainforest Rain
+  visual: {template: silhouette, layout: forest}
+  target_lufs: -20
+  lowpass_hz: [6800, 7600]
+  reverb: {rt60: [1.4, 1.9], damp_hz: 3800, wet_db: -9}
+  meta:
+    search: Rain Sounds for Sleeping
+    place: Coastal Rainforest
+    thumb: RAINFOREST RAIN
+    tags: [rain sounds for sleeping, rainforest rain, ocean waves, rain and ocean, sleep sounds, nature sounds, dark screen]
+  stems:
+    - {type: rain_leaves, level_lu: 0, reverb_send: 0.45, params: {intensity: [0.9, 1.15], leaf_rate: [1500, 2300], drip_rate: [3, 7]}}
+    - {type: ocean, level_lu: [-3, -1], pan: [0.15, 0.35], reverb_send: 0.3, params: {period: [9.5, 13.0], distance: [0.45, 0.7]}}
+    - {type: thunder, probability: 0.8, level_lu: [0, 2], reverb_send: 0.6, params: {interval: [70, 140]}}
+    - {type: wind, level_lu: [-11, -8], reverb_send: 0.2, params: {gustiness: [0.8, 1.2]}}
+    - {type: creek, probability: 0.5, level_lu: [-10, -7], pan: [-0.5, -0.2], reverb_send: 0.25}
+
+sheltered_cabin:
+  name: Sheltered Cabin in the Rain
+  visual: {template: embers}
+  target_lufs: -20
+  lowpass_hz: [6000, 6800]
+  reverb: {rt60: [0.5, 0.8], damp_hz: 3000, wet_db: -12}
+  meta:
+    search: Rain Sounds for Sleeping
+    place: Cozy Cabin
+    thumb: CABIN RAIN
+    tags: [rain on roof, cabin rain sounds, fireplace sounds, rain sounds for sleeping, cozy ambience, sleep sounds, dark screen]
+  stems:
+    - {type: rain_roof, level_lu: 0, reverb_send: 0.25, params: {intensity: [0.9, 1.15], patter_rate: [900, 1400], muffle_hz: [1900, 2600], drip_rate: [0.8, 1.8]}}
+    - {type: fire, level_lu: [-4, -2], pan: [-0.2, 0.1], reverb_send: 0.2, params: {crackle_rate: [5, 9], pop_rate: [0.2, 0.45]}}
+    - {type: wind, level_lu: [-13, -10], muffle_hz: 900, reverb_send: 0.1}
+    - {type: thunder, probability: 0.85, level_lu: [0, 2], muffle_hz: 450, reverb_send: 0.3, params: {interval: [80, 150]}}
+    - {type: room, level_lu: -16, reverb_send: 0.0}
+
+rain_tent_forest:
+  name: Rain on a Tent in the Forest
+  visual: {template: silhouette, layout: forest}
+  target_lufs: -20
+  lowpass_hz: [6800, 7400]
+  reverb: {rt60: [1.2, 1.7], damp_hz: 3600, wet_db: -10}
+  meta:
+    search: Rain on Tent Sounds for Sleeping
+    place: Forest Campsite
+    thumb: RAIN ON A TENT
+    tags: [rain on tent, camping rain sounds, forest rain, rain sounds for sleeping, sleep sounds, dark screen]
+  stems:
+    - {type: rain_roof, label: rain on a canvas tent, level_lu: 0, reverb_send: 0.15, params: {patter_lo: 420, patter_hi: 2600, q_lo: 1.8, q_hi: 3.5, muffle_hz: [3800, 4800], drum: 0.25, patter_rate: [1400, 2000], drip_rate: [1.0, 2.5]}}
+    - {type: rain_leaves, level_lu: [-6, -4], reverb_send: 0.5, params: {intensity: [0.8, 1.0]}}
+    - {type: wind, level_lu: [-12, -9], reverb_send: 0.2}
+    - {type: thunder, probability: 0.6, level_lu: [-1, 1], reverb_send: 0.6, params: {interval: [80, 160]}}
+    - {type: creek, probability: 0.35, level_lu: [-12, -9], pan: [-0.5, 0.5], reverb_send: 0.25}
+
+ocean_cove_night:
+  name: Night Ocean in a Sheltered Cove
+  visual: {template: silhouette, layout: coast}
+  target_lufs: -20
+  lowpass_hz: [6500, 7300]
+  reverb: {rt60: [1.6, 2.2], damp_hz: 3400, wet_db: -11}
+  meta:
+    search: Ocean Waves for Sleeping
+    place: Sheltered Cove at Night
+    thumb: NIGHT OCEAN
+    tags: [ocean waves for sleeping, ocean sounds, night ocean, waves sounds, sleep sounds, dark screen]
+  stems:
+    - {type: ocean, level_lu: 0, reverb_send: 0.3, params: {period: [10, 14], distance: [0.15, 0.35], sub: [1.0, 1.3]}}
+    - {type: wind, level_lu: [-10, -7], reverb_send: 0.2}
+    - {type: rain_leaves, probability: 0.4, level_lu: [-8, -5], reverb_send: 0.4, params: {intensity: [0.6, 0.85]}}
+    - {type: thunder, probability: 0.3, level_lu: [-1, 1], reverb_send: 0.6}
+
+fireside_storm:
+  name: Fireside Cabin in a Thunderstorm
+  visual: {template: embers}
+  target_lufs: -20
+  lowpass_hz: [6000, 6800]
+  reverb: {rt60: [0.5, 0.8], damp_hz: 3000, wet_db: -12}
+  meta:
+    search: Thunderstorm Sounds for Sleeping
+    place: Fireside Cabin
+    thumb: FIRESIDE STORM
+    tags: [thunderstorm sounds for sleeping, fireplace and rain, cabin thunderstorm, crackling fire, sleep sounds, dark screen]
+  stems:
+    - {type: fire, level_lu: 0, reverb_send: 0.2, params: {crackle_rate: [6, 10], pop_rate: [0.25, 0.5]}}
+    - {type: rain_roof, level_lu: [-3, -1], reverb_send: 0.25, params: {intensity: [1.0, 1.25]}}
+    - {type: thunder, level_lu: [1, 2.5], muffle_hz: 450, reverb_send: 0.3, params: {interval: [50, 100]}}
+    - {type: wind, level_lu: [-11, -8], muffle_hz: 900, reverb_send: 0.1}
+    - {type: room, level_lu: -16, reverb_send: 0.0}
+
+forest_creek_rain:
+  name: Forest Creek in Gentle Rain
+  visual: {template: silhouette, layout: forest}
+  target_lufs: -20
+  lowpass_hz: [6800, 7600]
+  reverb: {rt60: [1.3, 1.8], damp_hz: 3800, wet_db: -10}
+  meta:
+    search: Stream Sounds for Sleeping
+    place: Forest Creek in the Rain
+    thumb: FOREST CREEK
+    tags: [stream sounds for sleeping, creek sounds, forest rain, water sounds, sleep sounds, dark screen]
+  stems:
+    - {type: creek, level_lu: 0, reverb_send: 0.25, params: {rate: [70, 120]}}
+    - {type: rain_leaves, level_lu: [-3, -1], reverb_send: 0.45, params: {intensity: [0.7, 0.95]}}
+    - {type: wind, level_lu: [-12, -9], reverb_send: 0.2}
+    - {type: thunder, probability: 0.25, level_lu: [-2, 0], reverb_send: 0.6}
+
+deep_ocean_swell:
+  name: Deep Low-Frequency Ocean Swells
+  visual: {template: silhouette, layout: coast}
+  target_lufs: -21
+  lowpass_hz: [4500, 5500]
+  reverb: {rt60: [1.8, 2.4], damp_hz: 3000, wet_db: -11}
+  meta:
+    search: Deep Ocean Sounds for Sleeping
+    place: Open Ocean Swell
+    thumb: DEEP OCEAN
+    tags: [deep sleep sounds, low frequency, ocean sounds for sleeping, brown noise ocean, sleep sounds, dark screen]
+  stems:
+    - {type: ocean, level_lu: 0, reverb_send: 0.35, params: {period: [12, 16], distance: [0.7, 0.9], sub: [1.4, 1.8]}}
+    - {type: rain_leaves, probability: 0.5, level_lu: [-9, -6], reverb_send: 0.4, params: {intensity: [0.6, 0.8], brightness: 0.8}}
+    - {type: wind, level_lu: [-12, -9], reverb_send: 0.2}
+
+cabin_soft_rain:
+  name: Soft Rain on a Cabin Roof
+  visual: {template: embers}
+  target_lufs: -21
+  lowpass_hz: [5800, 6600]
+  reverb: {rt60: [0.5, 0.7], damp_hz: 3000, wet_db: -12}
+  meta:
+    search: Soft Rain Sounds for Sleeping
+    place: Quiet Cabin
+    thumb: SOFT CABIN RAIN
+    tags: [soft rain sounds, rain on roof, rain no thunder, rain sounds for sleeping, cozy cabin, sleep sounds, dark screen]
+  stems:
+    - {type: rain_roof, level_lu: 0, reverb_send: 0.25, params: {intensity: [0.65, 0.85], drip_rate: [0.6, 1.2]}}
+    - {type: fire, probability: 0.5, level_lu: [-8, -6], reverb_send: 0.2, params: {crackle_rate: [3, 5]}}
+    - {type: room, level_lu: -15, reverb_send: 0.0}
+    - {type: wind, level_lu: [-14, -11], muffle_hz: 900, reverb_send: 0.1}
