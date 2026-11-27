@@ -1,6 +1,7 @@
 {
   "alerts_sent": {},
   "calendar_index": 0,
+  "digest_prev_subs": 0,
   "last_analytics_date": "2026-11-27",
   "last_counts": {
     "id": "UCkw-XtggUT48a9edgQFEDbg",
@@ -9,7 +10,7 @@
     "videos": 0,
     "views": 0
   },
-  "last_digest_date": null,
+  "last_digest_date": "2026-11-27",
   "last_summary": {},
   "milestones_hit": {
     "subscribers": [],
