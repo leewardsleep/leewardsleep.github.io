@@ -18,15 +18,40 @@ SCOPES = [  # yt-analytics-monetary.readonly covers non-monetary reports too
 RETRY_STATUS = {500, 502, 503, 504}
 
 
+CRED_VARS = ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")
+
+
+def _env(k):
+    return os.environ.get(k, "").strip()  # a stray space or new line from copy-paste breaks the login
+
+
 def _creds():
     from google.oauth2.credentials import Credentials
-    return Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"],
-                       client_id=os.environ["YT_CLIENT_ID"], client_secret=os.environ["YT_CLIENT_SECRET"],
+    return Credentials(None, refresh_token=_env("YT_REFRESH_TOKEN"),
+                       client_id=_env("YT_CLIENT_ID"), client_secret=_env("YT_CLIENT_SECRET"),
                        token_uri="https://oauth2.googleapis.com/token", scopes=SCOPES)
 
 
+def missing_credentials():
+    return [k for k in CRED_VARS if not _env(k)]
+
+
 def have_credentials():
-    return all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
+    return not missing_credentials()
+
+
+def login_help(err):
+    """Plain-language reason for a failed token refresh (google.auth RefreshError)."""
+    t = str(err)
+    if "invalid_client" in t:
+        hint = "the client ID or client secret is wrong. Check YT_CLIENT_ID and YT_CLIENT_SECRET"
+    elif "invalid_grant" in t:
+        hint = "the refresh token is wrong, expired or revoked. Get a new one and update YT_REFRESH_TOKEN"
+    elif "invalid_scope" in t:
+        hint = "the token was approved without all three scopes. Repeat the Playground steps with all three"
+    else:
+        hint = "see Google's message"
+    return f"YouTube rejected the login: {hint}. Google said: {t[:200]}"
 
 
 def data_api():
@@ -92,6 +117,9 @@ def video_status(ids):
 
 def channel_stats():
     res = data_api().channels().list(part="statistics,snippet", mine=True).execute()
+    if not res.get("items"):
+        raise RuntimeError("The signed-in Google account has no YouTube channel. Get the refresh token "
+                           "again and choose the Leeward Sleep channel when Google asks which account to use.")
     item = res["items"][0]
     s = item["statistics"]
     return {"id": item["id"], "title": item["snippet"]["title"],

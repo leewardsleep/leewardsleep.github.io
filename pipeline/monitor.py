@@ -11,7 +11,9 @@ which runs 2-3 days behind, so those alerts describe a day or two ago.
 from __future__ import annotations
 
 import argparse
+import os
 import statistics
+import sys
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -111,8 +113,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--force-analytics", action="store_true")
     a = ap.parse_args(argv)
-    if not youtube.have_credentials():
-        print("No YouTube credentials; nothing to monitor yet.")
+    missing = youtube.missing_credentials()
+    if missing:
+        msg = "YouTube secrets not set: " + ", ".join(missing)
+        if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":  # a manual run is a login test
+            print(msg + ". Add them under Settings > Secrets and variables > Actions; "
+                  "the names must match exactly.", file=sys.stderr)
+            return 1
+        print(msg + "; nothing to monitor yet.")  # scheduled runs stay quiet until setup is done
         return 0
     cfg = st.load_config()
     state = st.load()
@@ -120,8 +128,15 @@ def main(argv=None):
     tz = ZoneInfo(cfg["alerts"].get("timezone", "Asia/Kuwait"))
     today = now.astimezone(tz).date()
     out = []
-    check_live(state, now, out)
-    cs = check_counts(state, cfg, out)
+    from google.auth.exceptions import RefreshError
+    try:
+        check_live(state, now, out)
+        cs = check_counts(state, cfg, out)
+    except RefreshError as e:
+        print(youtube.login_help(e), file=sys.stderr)
+        return 1
+    print(f"Signed in to YouTube as {cs['title']}: {cs['subscribers']:,} subscribers, "
+          f"{cs['views']:,} views, {cs['videos']} videos")
     summary = {}
     if a.force_analytics or state.get("last_analytics_date") != today.isoformat():
         summary = check_analytics(state, cfg, today, out)
